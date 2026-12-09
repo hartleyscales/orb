@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Orb</title>
+<meta name="claude:search" content="A short click-through presentation of Orb, an AI agent for spatial computing that builds what you ask for in the room around you. Five scenes on a black stage: the orb and its one-line idea, a laptop showing how building with AI works today, headset footage of a harp being asked for, shaped by hand and made real, footage of a skeleton dog and a working calendar being asked for and changed by talking, and a closing prompt to say Hey Orb. Click or press the right arrow to advance.">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --text: #f5f5f7; --accent: #7cc4ff; --quiet: #86868b; --sample: #ffb340;
+    --font: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body {
+    color: var(--text); font-family: var(--font);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    user-select: none; -webkit-user-select: none; cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.idle { cursor: none; }
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+
+  /* 1920×1080 overlay, scaled to fit by engine.js (16px side gutter) */
+  #stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
+  #stage .layer { position: absolute; inset: 0; }
+
+  /* ORB.text elements: hidden until ORB.text.show() */
+  .orb-t {
+    position: absolute; margin: 0; font-family: var(--font);
+    font-kerning: normal; text-rendering: optimizeLegibility; font-variant-numeric: proportional-nums;
+    opacity: 0; filter: blur(14px); translate: 0 30px;
+    transition: opacity .9s var(--ease), filter .9s var(--ease), translate .9s var(--ease);
+  }
+  .orb-t.on { opacity: 1; filter: none; translate: 0 0; }
+  .orb-t.out { opacity: 0; filter: blur(10px); translate: 0 -20px; transition-duration: .7s; }
+  .orb-t .accent { color: var(--accent); }
+  .orb-t .quiet { color: var(--quiet); }
+  .orb-t .sample { color: var(--sample); }
+
+  #veil { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+  #veil.on { opacity: 1; }
+
+  /* the only chrome: a hairline that shows on navigation and fades */
+  #progress { position: fixed; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(255,255,255,.07); opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+  #progress.on { opacity: 1; transition-duration: .25s; }
+  #progress i { display: block; height: 100%; background: rgba(245,245,247,.5); transform-origin: 0 0; transform: scaleX(0); transition: transform .7s var(--ease); }
+
+  /* presenter panels (N, T) */
+  #notes {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: min(1040px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 20px 14px;
+    background: rgba(0,0,0,.84); border-top: 1px solid rgba(255,255,255,.12);
+    font: 400 19px/1.45 var(--font); color: rgba(245,245,247,.9); display: none; pointer-events: none;
+  }
+  #notes.on { display: block; }
+  #notes .nh { font: 500 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); margin-bottom: 9px; }
+  #notes .nn { white-space: pre-wrap; }
+  #notes .nc { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+  #notes .nq { color: var(--quiet); }
+  #notes .nx { margin-top: 10px; font-size: 13px; color: var(--quiet); }
+  #timer {
+    position: fixed; top: 14px; right: 16px; display: none; gap: 14px; pointer-events: none;
+    font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--quiet);
+  }
+  #timer.on { display: flex; }
+  #timer .tt { color: var(--text); }
+  #timer .over { color: var(--sample); }
+  #timer .tr { color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb-t, .orb-t.on, .orb-t.out { filter: none; translate: none; transition: opacity .5s ease; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="stage"></div>
+<div id="veil"></div>
+<div id="progress"><i></i></div>
+<div id="notes"></div>
+<div id="timer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="engine.js"></script>
+<!-- optional mirror of script.json as window.ORB_SCRIPT, used only when script.json can't be read (file://) -->
+<script src="script.js"></script>
+<script src="models/objects.js"></script>
+<script src="models/people.js"></script>
+<script src="models/interface.js"></script>
+<script src="models/apps.js"></script>
+<script src="models/worlds.js"></script>
+<script src="scenes/_orb.js"></script>
+<script src="scenes/xr-common.js"></script>
+<script src="scenes/xr-open.js"></script>
+<script src="scenes/xr-today.js"></script>
+<script src="scenes/xr-things.js"></script>
+<script src="scenes/xr-turn.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
